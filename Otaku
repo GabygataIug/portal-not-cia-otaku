@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OtakuVibes — Portal de Animes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0a0b10; --text:#e9edf6; --muted:#a9b0c6;
+      --surface:#111426; --card:#131733; --chip:#171b36; --border:#222652;
+      --v1:#7c3aed; --v2:#22d3ee; --v3:#f59e0b; --accent:#ef4444; --ok:#10b981;
+      --radius:18px; --shadow:0 18px 50px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0; font-family:Poppins,system-ui; background:radial-gradient(1200px 600px at 0% -10%, rgba(124,58,237,.18), transparent 60%),radial-gradient(1000px 500px at 100% 0%, rgba(34,211,238,.18), transparent 60%), var(--bg); color:var(--text)}
+    a{color:inherit; text-decoration:none}
+
+    /* Header */
+    header{position:sticky; top:0; z-index:50; backdrop-filter: blur(12px); background:linear-gradient(180deg, rgba(12,13,26,.8), rgba(12,13,26,.55)); border-bottom:1px solid var(--border)}
+    .container{max-width:1260px; margin:0 auto; padding:0 20px}
+    .nav{display:flex; gap:16px; align-items:center; padding:14px 0}
+    .brand{display:flex; gap:12px; align-items:center; font-weight:800}
+    .logo{width:38px; height:38px; border-radius:12px; background:conic-gradient(from 210deg,var(--v1),var(--v2),var(--v3),var(--v1)); box-shadow:0 8px 24px rgba(124,58,237,.35)}
+    .navlinks{display:flex; gap:12px}
+    .chip{display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; background:var(--chip); border:1px solid var(--border); color:var(--muted); font-weight:600}
+    .searchbar{display:flex; gap:10px; align-items:center; padding:12px; background:#0e1226; border:1px solid var(--border); border-radius:14px; flex:1}
+    .searchbar input{flex:1; background:transparent; border:none; outline:none; color:var(--text); font-size:14px}
+    .btn{border:1px solid var(--border); background:linear-gradient(180deg, #181d3a, #101533); color:var(--text); padding:10px 14px; border-radius:12px; cursor:pointer; font-weight:700}
+    .btn.primary{border:none; background:linear-gradient(135deg, var(--v1), var(--v2)); color:white}
+    .avatar{width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg, var(--v2), var(--v3)); display:grid; place-items:center; font-size:14px; font-weight:800}
+
+    /* Hero */
+    .hero{width:100%;}
+    .hero-wrap{position:relative; width:100%; height:60vh; min-height:420px; max-height:680px; border-bottom:1px solid var(--border); overflow:hidden}
+    .hero-bg{position:absolute; inset:0; background:#0b0f23}
+    .hero-img{position:absolute; inset:0; background-position:center; background-size:cover; opacity:.35; filter:blur(10px) saturate(1.2)}
+    .hero-gradient{position:absolute; inset:0; background:linear-gradient(180deg, rgba(8,10,20,.4), rgba(8,10,20,.85))}
+    .hero-content{position:relative; height:100%; display:grid; align-items:end}
+    .hero-card{display:grid; grid-template-columns: 520px 1fr; gap:24px; padding:24px}
+    @media(max-width:980px){.hero-card{grid-template-columns:1fr}}
+    .hero-poster{border-radius:16px; overflow:hidden; border:1px solid var(--border); background:#0f1330; box-shadow:var(--shadow)}
+    .hero-poster img{width:100%; height:100%; object-fit:cover; display:block}
+    .hero-info{display:grid; align-content:end; gap:12px}
+    .hero-title{font-size:clamp(26px, 3.4vw, 42px); font-weight:800; line-height:1.1}
+    .meta{display:flex; gap:8px; flex-wrap:wrap}
+
+    /* Sections */
+    .section{padding:24px 0}
+    .section h2{margin:0 0 12px; display:flex; align-items:center; gap:10px}
+    .grid{display:grid; grid-template-columns: repeat(6, 1fr); gap:16px}
+    @media(max-width:1180px){.grid{grid-template-columns: repeat(5, 1fr)}}
+    @media(max-width:980px){.grid{grid-template-columns: repeat(4, 1fr)}}
+    @media(max-width:760px){.grid{grid-template-columns: repeat(2, 1fr)}}
+
+    .card{position:relative; border:1px solid var(--border); background:linear-gradient(180deg, #161a3a, #121633); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; min-height:320px}
+    .thumb{height:220px; background:#0f1330}
+    .thumb img{width:100%; height:100%; object-fit:cover; display:block}
+    .badge{position:absolute; top:10px; left:10px; background:linear-gradient(135deg, var(--v3), var(--v2)); color:#0b0b15; font-weight:800; font-size:12px; padding:6px 10px; border-radius:999px}
+    .like{position:absolute; right:10px; top:10px; background:#0f0f22; border:1px solid var(--border); border-radius:999px; padding:6px; cursor:pointer}
+    .like.active{background:linear-gradient(135deg, var(--v1), var(--v2));}
+    .meta-box{padding:12px}
+    .title{font-weight:700; margin-bottom:6px}
+    .chips{display:flex; gap:6px; flex-wrap:wrap}
+    .chips .chip{font-size:11px; padding:4px 10px}
+    .actions{display:flex; gap:8px; align-items:center; padding:12px; margin-top:auto; border-top:1px solid var(--border)}
+    .action{flex:1; text-align:center; font-weight:700; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:#0f0f22; cursor:pointer}
+    .action.primary{background:linear-gradient(135deg, var(--v1), var(--v2)); border:none}
+
+    /* News */
+    .news{display:grid; grid-template-columns: 2fr 1fr; gap:18px}
+    @media(max-width:980px){.news{grid-template-columns:1fr}}
+    .news-main{display:grid; gap:12px}
+    .news-item{display:grid; grid-template-columns: 180px 1fr; gap:12px; padding:12px; border:1px solid var(--border); border-radius:16px; background:#0f1330}
+    .news-item img{width:100%; height:120px; object-fit:cover; border-radius:12px}
+
+    footer{border-top:1px solid var(--border); margin-top:30px}
+    .foot{padding:24px 0; display:flex; gap:10px; align-items:center; justify-content:space-between; color:var(--muted)}
+
+    /* Modal Auth */
+    .modal-backdrop{position:fixed; inset:0; display:none; place-items:center; background:rgba(8,8,16,.65); z-index:100}
+    .modal{width:min(520px,92vw); background:#101027; border:1px solid var(--border); border-radius:18px; overflow:hidden; box-shadow:var(--shadow)}
+    .modal-head{padding:16px 18px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between}
+    .modal-body{padding:18px; display:grid; gap:12px}
+    .field{display:grid; gap:6px}
+    .field input{background:#0f0f22; border:1px solid var(--border); color:var(--text); padding:12px; border-radius:12px}
+    .help{color:#adb4cd; font-size:13px}
+    .modal-actions{display:flex; gap:10px; justify-content:flex-end; padding: 0 18px 18px}
+
+    /* Modal Detalhes Anime */
+    #detailsModal .modal{width:min(800px,95vw)}
+    #detailsModal .modal-body{grid-template-columns: 1fr 2fr; gap:24px; align-items:start}
+    @media(max-width:980px){#detailsModal .modal-body{grid-template-columns:1fr}}
+    #detailsModal .poster img{width:100%; border-radius:16px; box-shadow:var(--shadow)}
+    #detailsModal .synopsis{font-size:15px; line-height:1.6; max-height:300px; overflow-y:auto}
+    #detailsModal .trailer iframe{width:100%; height:315px; border:none; border-radius:12px}
+
+    /* Loading */
+    .loading{text-align:center; padding:40px; font-size:18px; color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <span>OtakuVibes</span>
+      </div>
+
+      <div class="searchbar" style="max-width:540px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.6"></circle></svg>
+        <input id="search" placeholder="Buscar: Naruto, Kimetsu..." />
+      </div>
+
+      <div class="navlinks">
+        <a class="chip" href="#sec-pop">Populares</a>
+        <a class="chip" href="#sec-2025">Temporada Atual</a>
+        <a class="chip" href="#sec-news">Destaques</a>
+      </div>
+
+      <div class="navlinks" style="margin-left:auto; align-items:center; gap:10px">
+        <button class="btn" id="btn-favs">Favoritos</button>
+        <button class="btn primary" id="btn-login">Entrar</button>
+        <div class="avatar" id="avatar" style="display:none"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero" id="topo">
+    <div class="hero-wrap">
+      <div class="hero-bg"></div>
+      <div class="hero-img" style="background-image:url('https://upload.wikimedia.org/wikipedia/en/thumb/4/4e/Frieren_anime_key_visual.jpg/800px-Frieren_anime_key_visual.jpg');"></div>
+      <div class="hero-gradient"></div>
+      <div class="container hero-content">
+        <div class="hero-card">
+          <div class="hero-poster">
+            <img src="https://upload.wikimedia.org/wikipedia/en/thumb/4/4e/Frieren_anime_key_visual.jpg/800px-Frieren_anime_key_visual.jpg" alt="Frieren: Beyond Journey's End">
+          </div>
+          <div class="hero-info">
+            <div class="chip">Destaque da Temporada</div>
+            <h1 class="hero-title">Notícias, lançamentos e catálogo — tudo no seu portal otaku 🎌</h1>
+            <div class="meta">
+              <span class="chip">🔥 Winter 2026</span>
+              <span class="chip">📰 Atualizações diárias</span>
+              <span class="chip">🆕 Animes reais via API</span>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:8px">
+              <a href="#sec-news" class="btn primary">Ver destaques</a>
+              <a href="#sec-pop" class="btn">Explorar catálogo</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- Populares -->
+    <section class="section" id="sec-pop">
+      <h2>📈 Populares agora</h2>
+      <div class="grid" id="grid-popular"><div class="loading">Carregando animes...</div></div>
+    </section>
+
+    <!-- Temporada Atual (Winter 2026) -->
+    <section class="section" id="sec-2025">
+      <h2>🆕 Temporada Atual (Winter 2026)</h2>
+      <div class="grid" id="grid-2025"><div class="loading">Carregando temporada...</div></div>
+    </section>
+
+    <!-- Destaques / Notícias -->
+    <section class="section" id="sec-news">
+      <h2>📰 Destaques e Notícias</h2>
+      <div class="news">
+        <div class="news-main" id="news-list"><div class="loading">Carregando destaques...</div></div>
+        <aside style="display:grid; gap:12px">
+          <div class="chip">Calendário de estreias</div>
+          <div class="chip">Top da semana</div>
+          <div class="chip">Guias de temporada</div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Resultados de busca -->
+    <section class="section" id="sec-results" style="display:none">
+      <h2>🔎 Resultados</h2>
+      <div class="grid" id="grid-results"><div class="loading">Buscando...</div></div>
+    </section>
+
+    <!-- Favoritos -->
+    <section class="section" id="sec-favs" style="display:none">
+      <h2>⭐ Seus favoritos</h2>
+      <div class="grid" id="grid-favs"></div>
+      <div class="chip" id="empty-favs" style="display:none">Nenhum favorito ainda. Toque no coração em um anime para salvar ✨</div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot">
+      <div>© <span id="yearNow"></span> OtakuVibes — feito com ❤️ e API real.</div>
+      <div style="display:flex; gap:10px">
+        <a class="chip" href="#topo">Topo ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Login -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="authTitle">Entrar</strong>
+        <button class="btn" id="closeModal">✖</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input id="email" type="email" placeholder="voce@exemplo.com" />
+        </div>
+        <div class="field">
+          <label for="password">Senha</label>
+          <input id="password" type="password" placeholder="••••••••" />
+        </div>
+        <div class="help">Login local (persistente): fica salvo no seu navegador com <code>localStorage</code>.</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="toggleAuth">Criar conta</button>
+        <button class="btn primary" id="submitAuth">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detalhes Anime -->
+  <div class="modal-backdrop" id="detailsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="detailsTitle">Detalhes do Anime</strong>
+        <button class="btn" id="closeDetails">✖</button>
+      </div>
+      <div class="modal-body" id="detailsContent">
+        <!-- Conteúdo dinâmico aqui -->
+      </div>
+      <div class="modal-actions">
+        <button class="btn primary" onclick="assistir(currentAnimeId)">Assistir</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (sel) => document.querySelector(sel);
+    const byId = (id) => document.getElementById(id);
+
+    const state = {
+      user: JSON.parse(localStorage.getItem('otakuUser')||'null'),
+      favs: JSON.parse(localStorage.getItem('otakuFavs')||'[]'),
+    };
+
+    let currentAnimeId = null;
+
+    byId('yearNow').textContent = new Date().getFullYear();
+
+    // API Helper
+    async function fetchAnime(endpoint) {
+      try {
+        const res = await fetch(`https://api.jikan.moe/v4${endpoint}`);
+        if (!res.ok) throw new Error('Erro na API');
+        const data = await res.json();
+        return data.data || [];
+      } catch (err) {
+        console.error(err);
+        return [];
+      }
+    }
+
+    // Adaptar dados da Jikan
+    function adaptAnime(anime) {
+      return {
+        id: anime.mal_id?.toString(),
+        title: anime.title || anime.title_english || 'Sem título',
+        year: anime.year || new Date(anime.aired?.from || '').getFullYear() || 'Desconhecido',
+        genres: anime.genres?.map(g => g.name) || [],
+        img: anime.images?.jpg?.large_image_url || anime.images?.jpg?.image_url || 'https://via.placeholder.com/300x450?text=Anime',
+        badge: anime.score ? `★ ${anime.score.toFixed(2)}` : 'Novo',
+        synopsis: anime.synopsis || 'Sem sinopse disponível.',
+        episodes: anime.episodes || '?',
+        trailer: anime.trailer?.embed_url || null,
+        type: anime.type || 'TV'
+      };
+    }
+
+    // Card
+    function makeCard(anime) {
+      const genres = anime.genres.map(g=>`<span class="chip">${g}</span>`).join('');
+      const liked = state.favs.includes(anime.id) ? 'active' : '';
+      return `
+        <article class="card" data-id="${anime.id}">
+          <div class="thumb"><img src="${anime.img}" alt="${anime.title}"></div>
+          <div class="badge">${anime.badge}</div>
+          <button class="like ${liked}" title="Favoritar" onclick="toggleFav('${anime.id}')">❤</button>
+          <div class="meta-box">
+            <div class="title">${anime.title}</div>
+            <div class="chips">${genres}</div>
+          </div>
+          <div class="actions">
+            <div class="action" onclick="infoAnime('${anime.id}')">Detalhes</div>
+            <div class="action primary" onclick="assistir('${anime.id}')">Assistir</div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderGrid(id, items){
+      byId(id).innerHTML = items.length ? items.map(makeCard).join('') : '<div class="loading">Nenhum anime encontrado 😔</div>';
+    }
+
+    async function renderAll(){
+      // Populares
+      const populares = await fetchAnime('/top/anime?filter=bypopularity&limit=12');
+      renderGrid('grid-popular', populares.map(adaptAnime));
+
+      // Temporada Atual (Winter 2026)
+      const season = await fetchAnime('/seasons/now?limit=12');
+      renderGrid('grid-2025', season.map(adaptAnime));
+
+      // Destaques (top rated como "notícias")
+      const highlights = await fetchAnime('/top/anime?filter=airing&limit=6');
+      renderNews(highlights.map(adaptAnime));
+
+      renderFavs();
+    }
+
+    function renderNews(items){
+      const wrap = byId('news-list');
+      wrap.innerHTML = items.map(a => `
+        <a class="news-item" href="#" onclick="infoAnime('${a.id}')">
+          <img src="${a.img}" alt="${a.title}">
+          <div>
+            <div class="title">${a.title}</div>
+            <div class="chips"><span class="chip">★ ${a.badge}</span><span class="chip">${a.type}</span></div>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    // Busca
+    async function applySearch(){
+      const term = byId('search').value.trim();
+      if(!term){
+        byId('sec-results').style.display = 'none';
+        return;
+      }
+      byId('sec-results').style.display = '';
+      const results = await fetchAnime(`/anime?q=${encodeURIComponent(term)}&limit=12&sfw`);
+      renderGrid('grid-results', results.map(adaptAnime));
+      location.hash = '#sec-results';
+    }
+    byId('search').addEventListener('input', applySearch);
+
+    // Favoritos
+    function toggleFav(id){
+      if(!state.user){ openAuth(); return; }
+      const i = state.favs.indexOf(id);
+      if(i>=0) state.favs.splice(i,1); else state.favs.push(id);
+      localStorage.setItem('otakuFavs', JSON.stringify(state.favs));
+      renderAll();
+      if(location.hash==="#sec-favs") renderFavs();
+    }
+    window.toggleFav = toggleFav;
+
+    function renderFavs(){
+      // Como favs são IDs, precisamos carregar os dados reais (simples: recarrega top e filtra)
+      // Para simplicidade, mostramos só se já carregou antes (ou recarregue)
+      // Nota: em produção, salve mais dados ou use cache
+      const allLoaded = [...byId('grid-popular').querySelectorAll('.card'), ...byId('grid-2025').querySelectorAll('.card')];
+      const favCards = Array.from(allLoaded).filter(card => state.favs.includes(card.dataset.id)).map(card => card.outerHTML).join('');
+      byId('grid-favs').innerHTML = favCards || '<div class="loading">Carregue a página para ver favoritos 😊</div>';
+      byId('empty-favs').style.display = state.favs.length && !favCards ? '' : 'none';
+    }
+    byId('btn-favs').addEventListener('click', ()=>{ byId('sec-favs').style.display=''; renderFavs(); location.hash='#sec-favs'; });
+
+    // Detalhes
+    async function infoAnime(id){
+      const full = await fetchAnime(`/anime/${id}/full`);
+      const anime = adaptAnime(full || {});
+      if(!anime.id) return alert('Anime não encontrado');
+
+      currentAnimeId = id;
+
+      const content = `
+        <div class="poster"><img src="${anime.img}" alt="${anime.title}"></div>
+        <div>
+          <h2 style="margin:0">${anime.title}</h2>
+          <div class="chips" style="margin:12px 0">
+            <span class="chip">${anime.year}</span>
+            <span class="chip">${anime.type}</span>
+            <span class="chip">★ ${anime.badge}</span>
+            <span class="chip">${anime.episodes} eps</span>
+          </div>
+          <div class="synopsis">${anime.synopsis.replace(/\n/g, '<br>')}</div>
+          ${anime.trailer ? `<div class="trailer"><iframe src="${anime.trailer}" allowfullscreen></iframe></div>` : ''}
+        </div>
+      `;
+      byId('detailsContent').innerHTML = content;
+      byId('detailsTitle').textContent = anime.title;
+      byId('detailsModal').style.display = 'grid';
+    }
+    window.infoAnime = infoAnime;
+
+    function assistir(id){
+      alert(`Abrindo player de: ID ${id} (demo) - Em produção!`);
+      // Futuro: window.open(`https://myanimelist.net/anime/${id}`, '_blank');
+    }
+
+    // Modals
+    function openAuth(){ byId('authModal').style.display = 'grid'; }
+    function closeAuth(){ byId('authModal').style.display = 'none'; }
+    byId('closeModal').addEventListener('click', closeAuth);
+    byId('authModal').addEventListener('click', e => { if(e.target.id==='authModal') closeAuth(); });
+
+    byId('closeDetails').addEventListener('click', ()=>{ byId('detailsModal').style.display = 'none'; });
+    byId('detailsModal').addEventListener('click', e => { if(e.target.id==='detailsModal') byId('detailsModal').style.display = 'none'; });
+
+    // Auth
+    function updateAuthUI(){
+      const btnLogin = byId('btn-login');
+      const avatar = byId('avatar');
+      if(state.user){
+        btnLogin.textContent = 'Sair'; btnLogin.classList.remove('primary');
+        avatar.style.display = ''; avatar.textContent = (state.user.email[0]||'?').toUpperCase();
+      } else { 
+        btnLogin.textContent = 'Entrar'; btnLogin.classList.add('primary'); 
+        avatar.style.display = 'none'; 
+      }
+    }
+    byId('btn-login').addEventListener('click', ()=>{
+      if(state.user){ if(confirm('Deseja sair?')){ state.user=null; localStorage.removeItem('otakuUser'); updateAuthUI(); } return; }
+      openAuth();
+    });
+    let isSignup = false;
+    byId('toggleAuth').addEventListener('click', ()=>{
+      isSignup = !isSignup;
+      byId('authTitle').textContent = isSignup ? 'Criar conta' : 'Entrar';
+      byId('toggleAuth').textContent = isSignup ? 'Já tenho conta' : 'Criar conta';
+    });
+    byId('submitAuth').addEventListener('click', ()=>{
+      const email = byId('email').value.trim();
+      const pass = byId('password').value.trim();
+      if(!email || !pass) return alert('Preencha e-mail e senha.');
+      state.user = { email };
+      localStorage.setItem('otakuUser', JSON.stringify(state.user));
+      updateAuthUI(); closeAuth(); alert(`Bem-vindo(a), ${email.split('@')[0]}!`);
+    });
+
+    (function init(){
+      try{ const u = JSON.parse(localStorage.getItem('otakuUser')||'null'); if(u) state.user = u; }catch{}
+      updateAuthUI();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
